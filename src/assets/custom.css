@@ -1,0 +1,8 @@
+.layout-menu .menu-inner {
+  overflow-y: auto;
+}
+
+.app-brand-icon {
+  font-size: 1.75rem;
+  color: #696cff;
+}
