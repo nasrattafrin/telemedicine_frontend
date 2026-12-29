@@ -43,6 +43,7 @@
         </form>
       </div>
     </div>
+    <AllergyList v-if="allergyMember" :key="allergyMember.id" :member="allergyMember" />
 
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
@@ -74,6 +75,7 @@
               <td>{{ member.blood_group || 'Not set' }}</td>
               <td>
                 <button type="button" class="btn btn-sm btn-outline-primary me-2" @click="openForm(member)">Edit</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary me-2" @click="allergyMember = member">Allergies</button>
                 <button
                   v-if="member.relation !== 'self'"
                   type="button"
@@ -93,6 +95,7 @@
 
 <script>
 import api, { readError } from '@/api'
+import AllergyList from '@/components/AllergyList.vue'
 import FormField from '@/components/FormField.vue'
 
 const emptyForm = () => ({
@@ -105,12 +108,13 @@ const emptyForm = () => ({
 
 export default {
   name: 'FamilyView',
-  components: { FormField },
+  components: { AllergyList, FormField },
   data() {
     return {
       members: [],
       form: emptyForm(),
       editing: null,
+      allergyMember: null,
       showForm: false,
       loading: true,
       saving: false,
@@ -197,6 +201,7 @@ export default {
       try {
         await api.delete(`/patient/profiles/${member.id}`)
         if (this.editing && this.editing.id === member.id) this.closeForm()
+        if (this.allergyMember && this.allergyMember.id === member.id) this.allergyMember = null
         await this.load()
       } catch (error) {
         this.message = readError(error).message

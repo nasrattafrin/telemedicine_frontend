@@ -14,6 +14,9 @@ const colors = {
   completed: 'success',
   cancelled: 'danger',
   expired: 'secondary',
+  requested: 'warning',
+  processed: 'success',
+  failed: 'danger',
   patient_no_show: 'danger',
   doctor_no_show: 'danger'
 }

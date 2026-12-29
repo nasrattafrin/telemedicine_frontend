@@ -14,6 +14,13 @@ import FindDoctorsView from './views/patient/FindDoctorsView.vue'
 import ScheduleView from './views/doctor/ScheduleView.vue'
 import AppointmentsView from './views/AppointmentsView.vue'
 import BookingView from './views/patient/BookingView.vue'
+import DemoPaymentView from './views/patient/DemoPaymentView.vue'
+import PaymentResultView from './views/patient/PaymentResultView.vue'
+import RefundsView from './views/admin/RefundsView.vue'
+import PrescriptionsView from './views/patient/PrescriptionsView.vue'
+import PrescriptionView from './views/PrescriptionView.vue'
+import VerifyView from './views/VerifyView.vue'
+import VisitView from './views/VisitView.vue'
 
 // Add each finished page here.
 const pages = {
@@ -27,12 +34,24 @@ const pages = {
   '/doctor/schedule': ScheduleView,
   '/patient/appointments': AppointmentsView,
 '/doctor/appointments': AppointmentsView,
+'/admin/refunds': RefundsView,
+'/patient/prescriptions': PrescriptionsView,
 }
 
 // Creates the routes of one panel from its menu.
 // Pages that are not in the menu.
 const extraPages = {
-  patient: [{ path: '/patient/book/:doctorId', component: BookingView, meta: { title: 'Book Appointment' } }]
+  patient: [
+    { path: '/patient/book/:doctorId', component: BookingView, meta: { title: 'Book Appointment' } },
+    { path: '/patient/payment/:transactionId', component: PaymentResultView, meta: { title: 'Payment Result' } },
+    { path: '/patient/demo-payment/:transactionId', component: DemoPaymentView, meta: { title: 'Demo Payment' } },
+    { path: '/patient/visit/:id', component: VisitView, meta: { title: 'Visit' } },
+    { path: '/patient/prescription/:id', component: PrescriptionView, meta: { title: 'Prescription' } }
+  ],
+  doctor: [
+    { path: '/doctor/visit/:id', component: VisitView, meta: { title: 'Visit' } },
+    { path: '/doctor/prescription/:id', component: PrescriptionView, meta: { title: 'Prescription' } }
+  ]
 }
 
 // Creates the routes of one panel from its menu.
@@ -58,6 +77,7 @@ const router = createRouter({
     { path: '/', component: HomeView },
     { path: '/login', component: LoginView, meta: { guestOnly: true } },
     { path: '/register', component: RegisterView, meta: { guestOnly: true } },
+    { path: '/verify/:code', component: VerifyView },
     panel('patient'),
     panel('doctor'),
     panel('admin'),

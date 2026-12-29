@@ -36,7 +36,13 @@
           </div>
 
           <div v-if="item.held_until" class="alert alert-warning mt-3 mb-0">
-            This time is held for you. Pay within {{ timeLeft(item.held_until) }}.
+              This time is held for you. Pay within {{ timeLeft(item.held_until) }}.
+              <button type="button" class="btn btn-sm btn-primary ms-2" :disabled="busy" @click="pay(item)">
+                Pay {{ item.fee_bdt }} BDT
+              </button>
+          </div>
+          <div v-if="item.refund" class="mt-3">
+            Refund: {{ item.refund.amount_bdt }} BDT <StatusBadge :status="item.refund.status" />
           </div>
 
           <div v-if="item.intake" class="mt-3">
@@ -59,6 +65,16 @@
           </div>
 
           <div class="mt-3">
+            <router-link v-if="item.can_join" :to="`${$store.getters.homePath}/visit/${item.id}`" class="btn btn-sm btn-success me-2">
+              Join visit
+            </router-link>
+            <router-link
+              v-if="item.prescription_id"
+              :to="`${$store.getters.homePath}/prescription/${item.prescription_id}`"
+              class="btn btn-sm btn-outline-primary me-2"
+            >
+              Prescription
+            </router-link>
             <button
               v-if="!isDoctor && item.can_reschedule"
               type="button"
@@ -166,6 +182,19 @@ export default {
       }
       await this.load()
       this.busy = false
+    },
+    async pay(item) {
+      this.busy = true
+      this.message = ''
+      try {
+        const { data } = await api.post(`${this.path}/${item.id}/pay`)
+        // Leave this site and open the payment page.
+        window.location.href = data.url
+      } catch (error) {
+        this.message = readError(error).message
+        await this.load()
+        this.busy = false
+      }
     },
     reschedule(item) {
       this.run(() => api.post(`${this.path}/${item.id}/reschedule`, { slot_id: this.newSlotId }))
