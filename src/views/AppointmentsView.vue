@@ -44,6 +44,21 @@
           <div v-if="item.refund" class="mt-3">
             Refund: {{ item.refund.amount_bdt }} BDT <StatusBadge :status="item.refund.status" />
           </div>
+          <div v-if="offers[item.id]" class="alert alert-success mt-3 mb-0">
+              <strong>An earlier time is free.</strong> The first patient to accept gets it. No extra fee.
+              <div class="mt-2">
+                <button
+                  v-for="slot in offers[item.id]"
+                  :key="slot.id"
+                  type="button"
+                  class="btn btn-sm btn-success me-2 mb-1"
+                  :disabled="busy"
+                  @click="takeEarlier(item, slot)"
+                >
+                  {{ formatDateTime(slot.starts_at) }}
+                </button>
+              </div>
+            </div>
 
           <div v-if="item.intake" class="mt-3">
             <div><strong>Problem:</strong> {{ item.intake.symptoms }} ({{ item.intake.duration }})</div>
@@ -106,13 +121,15 @@ export default {
     return {
       when: 'upcoming',
       items: [],
+      offers: {},
       message: '',
       loading: true,
       busy: false,
       movingId: null,
       newSlotId: null,
       now: Date.now(),
-      timer: null
+      timer: null,
+      offerTimer: null
     }
   },
   computed: {
@@ -127,9 +144,12 @@ export default {
   created() {
     this.load()
     this.timer = setInterval(this.tick, 1000)
+    // Look for new offers every 30 seconds.
+    this.offerTimer = setInterval(this.loadOffers, 30000)
   },
   beforeUnmount() {
     clearInterval(this.timer)
+    clearInterval(this.offerTimer)
   },
   methods: {
     formatDateTime,
@@ -160,11 +180,27 @@ export default {
       try {
         const { data } = await api.get(this.path, { params: { when } })
         if (when === this.when) this.items = data.data
+        await this.loadOffers()
       } catch (error) {
         this.message = readError(error).message
       } finally {
         this.loading = false
       }
+    },
+    async loadOffers() {
+      if (this.isDoctor || this.when !== 'upcoming') return
+      try {
+        const { data } = await api.get(`${this.path}/earlier-slots`)
+        this.offers = Object.fromEntries(data.data.map((offer) => [offer.appointment_id, offer.slots]))
+      } catch (error) {
+        // The page still works without offers.
+        this.offers = {}
+      }
+    },
+    takeEarlier(item, slot) {
+      const warning = slot.refund_percent < 100 ? ' It starts soon, so a later cancellation gives only a 50% refund.' : ''
+      if (!window.confirm(`Move this visit to ${formatDateTime(slot.starts_at)}?${warning}`)) return
+      this.run(() => api.post(`${this.path}/${item.id}/earlier-slot`, { slot_id: slot.id }))
     },
     toggleMove(item) {
       this.movingId = this.movingId === item.id ? null : item.id
